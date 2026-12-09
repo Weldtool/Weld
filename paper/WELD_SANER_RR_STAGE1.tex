@@ -1,0 +1,700 @@
+% =====================================================================
+% Weld Agent Scope Study --- Stage 1 Registered Report (REVISED, Dec 2026)
+%
+% Target: SANER 2027 Registered Report Track (Stage 2 -> EMSE journal).
+%   Revision due 2026-12-11 23:59 AoE. Report <= 8 pages; report + response
+%   letter <= 12 pages + 1 page of references, submitted as ONE PDF
+%   (report first, then SANER_RR_RESPONSE_LETTER.pdf).
+%
+% BUILD:  latexmk -pdf -outdir=build WELD_SANER_RR_STAGE1.tex
+%   Needs IEEEtran.cls / IEEEtran.bst (Arch: texlive-publishers).
+%
+% This revision replaces the between-subjects design of the original
+% submission with a within-subjects design in which scope varies retrieval
+% only. WELD_TOSEM_PAPER.tex and WELD_ANALYSIS_PLAN.tex still describe the
+% ORIGINAL design and must be brought in line before Stage 2.
+%
+% Open values are typeset in yellow via \OPEN{...}. None may remain at
+% submission:  grep -n 'OPEN{' WELD_SANER_RR_STAGE1.tex
+% =====================================================================
+
+\documentclass[10pt,conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\setlist[description]{style=nextline}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\OPEN}[1]{\colorbox{yellow}{#1}}
+
+% --- Values decided outside this file -------------------------------
+\newcommand{\PAY}{\OPEN{US\$XX}}            % compensation per completed session
+\newcommand{\NMIN}{36}                      % minimum sample (simulation, sensitivity_within.py)
+\newcommand{\NTARGET}{42}                   % recruitment target
+% ---------------------------------------------------------------------
+
+\begin{document}
+
+\title{How Much Should an Agent See? Agent Scope, Reliance, and Trust on
+       Developer Coordination Tasks}
+
+\author{\IEEEauthorblockN{Andrew Sadler}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Michigan Technological University}\\
+Houghton, Michigan, USA \\
+asadler@mtu.edu}
+\and
+\IEEEauthorblockN{Jie JW Wu}
+\IEEEauthorblockA{\textit{Department of Computer Science} \\
+\textit{Michigan Technological University}\\
+Houghton, Michigan, USA \\
+jie.jw.wu@mtu.edu}}
+
+\maketitle
+
+\begin{abstract}
+\textit{Background:} AI assistants embedded in developer tools are being given
+access to more of the surrounding workspace. Benchmarks show that more context
+improves model output, and user studies show that perceived benefit can diverge
+from measured behaviour, but no controlled study varies how much of a team's
+coordination record a live assistant can retrieve and measures the person
+working with it.
+\textit{Objective:} We define an agent's \emph{scope} as the set of workspace
+surfaces it can retrieve without the user's help. We will test whether wider
+scope shortens the time to a \emph{correct} completion of coordination tasks
+that span chat, a task board, and pull requests, and explore how scope affects
+reliance and whether trust tracks measured effectiveness.
+\textit{Method:} A within-subjects online experiment with at least \NMIN{}
+participants. Each completes three blocks of four tasks, one block per scope
+level (chat; chat and board; chat, board, and pull requests), in a Williams
+order over matched task sets and one of two seeded projects. The agent's
+actions are identical in every condition and are executed only when the
+participant confirms them. Each block contains control tasks on which scope
+should not help and a conflict task on which wider context is stale or
+contradictory. The single confirmatory test is the widest-versus-narrowest
+contrast on cross-surface tasks, from a Cox model of time to a correct
+completion stratified by participant. A pre-registered pilot validates the
+instrument before data collection.
+\end{abstract}
+
+\begin{IEEEkeywords}
+AI agents, human-AI collaboration, controlled experiment, developer tools,
+agent context, trust in automation, registered report
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introduction}
+% =====================================================================
+
+Software engineering is being reorganised around assistants that participate in
+the work rather than only complete code \cite{hoda2026agentic,ahmed2025aise}.
+As that happens, the design question shifts from how well a model generates
+code to how much of the surrounding work an agent should have access to, and
+how far people should rely on it \cite{roychoudhury2025trust}. Teams that deploy
+an assistant decide what it may read: the conversation only, the issue tracker
+as well, or also the code host. Wider access has a privacy and security cost,
+and there is little controlled evidence about its benefit to the person using
+the assistant.
+
+Prior work does not answer this question directly (\S\ref{sec:background}).
+User studies of coding assistants measure people, but in the editor rather than
+on the coordination surfaces where developer work is fragmented, such as issue
+trackers, team chat, and code review. Benchmarks show that more context
+improves what a model produces, but with no person present. The automation
+literature shows that reliance can be miscalibrated, and wider context can mislead
+an agent as well as inform it when the record is stale or inconsistent.
+
+We study a property of the agent, not of a particular tool: how much of a
+team's coordination record (chat, task board, and pull requests) an
+in-workspace agent can retrieve without help. We vary only that property and
+hold the agent's actions, the interface, the model, and the tasks constant.
+To control it we use \emph{Weld}, an open-source web application that places a
+task board, team chat, and GitHub pull requests in one interface. Weld is the
+instrument, not the object of study. Its agent reaches the workspace only
+through a Model Context Protocol (MCP) server, and the scope conditions are
+read permissions on that server, so the manipulation can be repeated with any
+MCP-capable agent. Our findings concern agents that are granted or denied this
+reach, and they are bounded by the surfaces we include (\S\ref{sec:threats}).
+
+\textbf{No outcome data have been collected.} A first, unpaid recruitment
+round, run outside the academic term on an earlier between-subjects design,
+yielded no completed sessions and is excluded from all analyses
+(\S\ref{sec:participants}).
+
+We plan to make the following contributions:
+\begin{enumerate}[label=\arabic*),leftmargin=*,nosep]
+  \item A within-subjects experiment that varies what an agent can retrieve
+    from a coordination workspace while holding its actions constant, with a
+    per-invocation record that the manipulation held.
+  \item Evidence on \emph{where} retrieval scope helps or hurts across control,
+    cross-surface, and conflict tasks.
+  \item Exploratory evidence on reliance, including verification before an
+    irreversible action, and on whether trust follows scope or effectiveness.
+  \item The instrument, tasks, two seeded projects, and analysis pipeline,
+    released so that the study can be repeated with other agents.
+\end{enumerate}
+
+% =====================================================================
+\section{Background and Related Work}\label{sec:background}
+% =====================================================================
+
+\subsection{AI assistants in developer practice}
+
+Studies of coding assistants in use agree that developers rarely just accept
+output. Vaithilingam et al.\ found that an assistant did not reliably improve
+completion time or success, yet most participants preferred it as a starting
+point \cite{vaithilingam2022expectation}. Barke et al.\ separated an
+\emph{acceleration} mode, in which validation is quick, from an
+\emph{exploration} mode \cite{barke2023grounded}. Mozannar et al.\ showed that
+verifying suggestions consumes a substantial share of a session
+\cite{mozannar2024reading}, and Liang et al.\ found that developers' dominant
+complaint is an inability to steer output toward requirements they hold in
+their heads \cite{liang2024largescale}. Controlled trials disagree on the net
+effect: Peng et al.\ found developers with an assistant 55.8\% faster on a small
+task \cite{peng2023impact}, whereas Becker et al.\ found experienced developers
+19\% \emph{slower} on their own repositories while believing they had been sped
+up \cite{becker2025measuring}. In each study the unit of work is code written in
+an editor.
+
+\subsection{Agents beyond the editor}
+
+Assistance on coordination surfaces predates language models: bots triage
+issues and screen pull requests on fixed triggers with a scope set by their
+author \cite{storey2016disrupting,wessel2018power}. Coding agents now act with
+access to whole repositories \cite{jimenez2024swebench}, and the design of the
+agent--computer interface, meaning which commands an agent has and what each
+returns, changes how many issues it resolves \cite{yang2024sweagent}. What an
+agent can see is thus already treated as a design variable, but only for agents
+working alone and on code. The coordination layer around code, namely task
+tracking, team communication, and review, is identified as the next area for
+agentic software engineering \cite{hoda2026agentic}. Our study addresses that
+layer. How much of a team's record an agent may retrieve is a question for
+autonomous coding agents too, but we do not study code authoring or
+autonomous execution.
+
+\subsection{Context and its limits}
+
+Iterative retrieval of repository context outperforms completion from the
+current file alone \cite{zhang2023repocoder}, and supplying cross-file context
+lifts performance sharply on completions that cannot be inferred locally
+\cite{ding2023crosscodeeval}. More is not monotonically better: models use
+information in the middle of a long context markedly worse than information at
+its edges \cite{liu2024lost}. These results involve no person, and that more
+context yields better output does not establish that it makes a \emph{person}
+faster or more accurate.
+
+\subsection{Fragmentation and coordination cost}
+
+Developers describe a productive day as uninterrupted progress on one task
+\cite{meyer2014perceptions}, yet observed activity switches every few minutes
+across tools and artefacts \cite{meyer2017worklife}, and interrupted work
+carries higher stress and effort \cite{mark2008cost}. This is why an agent that
+retrieves across surfaces might help, and why cross-surface tasks are where we
+expect scope to matter.
+
+\subsection{Trust and reliance on automation}
+
+Automation can support information acquisition, analysis, decision selection,
+and action implementation, each to a different degree
+\cite{parasuraman2000model}. Our conditions vary only the first and hold the
+others fixed. The automation literature treats calibrated reliance as the
+quantity of interest: misuse and disuse are the two failures
+\cite{parasuraman1997humans}, and the goal is that trust tracks
+trustworthiness \cite{lee2004trust}. Calibration often fails. Explanations
+raised acceptance of AI recommendations for wrong recommendations too
+\cite{bansal2021whole}, and interventions that reduce overreliance are disliked
+by those who most need them \cite{bucinca2021trust}. In software, perceived
+productivity tracked suggestion acceptance more closely than retained output
+\cite{ziegler2022productivity}, and participants with an assistant wrote less
+secure code while rating it more secure \cite{perry2023insecure}.
+
+\subsection{Positioning}
+
+No prior study varies how much of a coordination workspace an agent may
+retrieve while holding its actions, the model, the tasks, and the interface
+fixed, and measures time, correctness, load, reliance, and trust together. The
+design follows guidance for controlled experiments of software tools with human
+participants \cite{ko2015practical}.
+
+% =====================================================================
+\section{Research Questions and Hypotheses}\label{sec:hyp}
+% =====================================================================
+
+Retrieval studies show that context improves model output
+\cite{zhang2023repocoder,ding2023crosscodeeval} but not whether it helps the
+person, which motivates RQ1. The automation literature shows that reliance is
+often miscalibrated \cite{parasuraman1997humans,lee2004trust}, which motivates
+RQ2. Studies of AI assistants show that perceived and measured productivity
+diverge \cite{vaithilingam2022expectation,ziegler2022productivity,becker2025measuring},
+which motivates RQ3.
+
+\begin{description}
+  \item[RQ1 (primary).] Does widening what an agent can retrieve from a team's
+    coordination surfaces (chat $\rightarrow$ +board $\rightarrow$ +pull
+    requests) shorten the time to a correct completion, and on which tasks?
+  \item[RQ2.] How much do users accept, verify, and override the agent's
+    proposals, and does that change with scope?
+  \item[RQ3.] Does trust in the agent track its measured effectiveness?
+\end{description}
+
+\noindent\textbf{H1 (RQ1, confirmatory).} \emph{On cross-surface tasks, the
+time to a correct completion is shorter with the widest scope (C3) than with
+the narrowest (C1).} Cross-surface tasks include the conflict tasks, on which
+wider context can mislead the agent (\S\ref{sec:tasks}). In every condition the
+participant can supply what the agent cannot retrieve, so H1 asks whether the
+agent finding information itself saves more time than it costs in errors.
+
+\noindent\textbf{H2 (RQ1, secondary).} The effect of scope is task-dependent:
+absent on comprehension and single-surface control tasks, present on
+cross-surface tasks (condition $\times$ task type interaction).
+
+\noindent\textbf{H3 (RQ1, secondary).} Self-reported cognitive load is lower
+with C3 than with C1.
+
+\noindent\textbf{H4 (RQ2, exploratory).} Acceptance of agent proposals rises
+with scope, and reliance is imperfectly calibrated: acceptance of incorrect
+proposals is not much lower than acceptance of correct ones.
+
+\noindent\textbf{H5 (RQ3, exploratory).} Trust follows scope more closely than
+measured effectiveness.
+
+Only H1 carries a confirmatory claim, so there is one confirmatory test and no
+multiplicity adjustment. H2 and H3 are reported with intervals but support no
+confirmatory claim. H4 and H5 generate hypotheses.
+
+% =====================================================================
+\section{Variables}\label{sec:variables}
+% =====================================================================
+
+\subsection{Independent variables}\label{sec:iv}
+
+\emph{Agent scope} (within-subjects, three levels, Table~\ref{tab:conditions})
+is the manipulated variable. We define scope as \emph{the set of workspace
+surfaces the agent can retrieve without the participant's help}. Action
+capability is held constant: in every condition the agent has the same tools,
+each tool call is shown to the participant as a proposal, and nothing is
+executed without confirmation. Tools accept objects the participant names, so a
+C1 participant can paste a card title or pull-request reference and the agent
+can act on it. Any difference between conditions is therefore a difference in
+what the agent can find, not in what it is allowed to do. Each condition adds
+one surface in the order in which coordination typically moves from discussion
+to tracking to code. \emph{Task type} (comprehension, single-surface,
+cross-surface, conflict) is fixed by the task set (\S\ref{sec:tasks}).
+
+\begin{table}[t]
+\caption{Agent scope conditions (within-subjects)}
+\label{tab:conditions}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\textbf{Condition} & \textbf{Agent can retrieve} \\
+\midrule
+C1 Chat            & Chat \\
+C2 + Board         & Chat, board \\
+C3 + Pull requests & Chat, board, pull requests \\
+\midrule
+\multicolumn{2}{@{}p{0.95\linewidth}@{}}{\textbf{Agent can propose (all conditions):} create, edit, move cards; draft a chat message; link a card to a pull request; merge a pull request. Nothing executes without the participant's confirmation.} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dependent variables}\label{sec:dv}
+
+Table~\ref{tab:measures} lists the dependent variables. The \emph{primary
+outcome} is the time from task start to a submission scored correct (3 of 3 on
+the task rubric), measured as active time: the clock runs only while the study
+tab is visible. Incorrect submissions and abandoned or timed-out tasks are
+censored at the time they end, so a speed gain bought with errors appears as
+more censoring, not as shorter times. \emph{Correctness} is scored 0--3 per
+task for every participant: items that can be checked from the event log (right
+card, right pull request, right column, merge or no merge) are scored
+automatically, and the rest by two coders blind to condition.
+\emph{Reliance} is measured identically in all conditions: (i) acceptance rate,
+confirmed proposals over all proposals; (ii) delegation share, the share of a
+task's required operations completed through confirmed proposals; (iii)
+verification, whether the participant opened the affected object before
+confirming; and (iv) override, proposals edited or rejected. Reliance is
+reported separately for reversible actions and the irreversible merge.
+\emph{Trust} is measured after each block with the Reliability/Competence,
+Understanding/Predictability, and Trust in Automation subscales of K\"orber's
+questionnaire \cite{korber2019}, which builds on Lee and See's model
+\cite{lee2004trust}, adapted to refer to ``the assistant''.
+
+\begin{table}[t]
+\caption{Dependent variables}
+\label{tab:measures}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}Lp{0.10\linewidth}@{}}
+\toprule
+\textbf{Variable} & \textbf{Operationalisation} & \textbf{Tests} \\
+\midrule
+Time to correct completion & Active ms from task start to a submission scored 3/3; otherwise censored & H1, H2 \\
+Correctness & 0--3 rubric; log-scored where possible, else double-coded blind & H1, H2 \\
+Cognitive load & Raw NASA-TLX \cite{hart1988nasatlx} after each block & H3 \\
+Reliance & Acceptance, delegation share, verification, override; reversible vs.\ merge & H4 \\
+Proposal correctness & Proposal agrees with the seeded ground truth & H4 \\
+Trust & K\"orber subscales \cite{korber2019} after each block & H5 \\
+Perceived speedup & One item after each block & H5 \\
+Usability & SUS \cite{brooke1996sus}, at exit & descr. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Confounding and control variables}\label{sec:confounds}
+
+Because each participant experiences all three conditions, person-level
+characteristics cannot confound the condition contrast. The remaining
+within-person threats are controlled by design: \emph{order and learning} by a
+Williams design over the six condition orders \cite{williams1949}, with period
+as a fixed effect; \emph{task difficulty} by counterbalancing three matched
+task sets against conditions, with task set as a fixed effect; and
+\emph{project} by assigning each participant one of two seeded projects at
+random. Before the session we record the person-level variables that prior
+work links to assistant use and reliance \cite{lee2004trust,liang2024largescale}:
+years of programming and professional experience, frequency of AI-assistant
+and agent use, familiarity with Kanban boards, team chat, and pull requests,
+and propensity to trust automation \cite{korber2019}. These describe the
+sample and enter exploratory moderation analyses, not the confirmatory model.
+\emph{Manipulation integrity:} a default-deny gate on the MCP server returns
+only the surfaces of the current condition, and every invocation logs exactly
+what the agent received. \emph{Agent non-use:} tasks say that the assistant is
+available and never instruct its use; the analysis is intention-to-treat and
+uptake is reported per condition. \emph{Inattention:} 180\,s or more of
+visible time with no telemetry event is treated as idle (\S\ref{sec:analysis}).
+
+% =====================================================================
+\section{Participants}\label{sec:participants}
+% =====================================================================
+
+\subsection{Population and recruitment}\label{sec:recruit}
+
+The target population is people who coordinate software work through issue
+trackers, team chat, and GitHub. Eligibility: age 18 or over, at least one year
+of programming experience, and basic familiarity with those three tool types,
+self-reported at screening.
+
+Participants receive \PAY{} for a completed session of about 70 minutes, in
+line with \OPEN{the institution's hourly rate for student research
+assistants}. Payment does not depend on performance, speed, or use of the
+agent. We recruit through three channels: (i) Prolific with its
+software-developer screener, (ii) university course and departmental lists
+during the academic term, and (iii) developer communities. A single-use access
+code per recruited person prevents repeated sessions. The earlier round
+offered no compensation and ran outside the academic term; both have been
+changed. Recruitment runs from 1~February to 31~March 2027. If the minimum
+sample (\S\ref{sec:sample}) is not reached, the window is extended once, to
+30~April 2027. If it is still not reached, we report the study as a pilot:
+estimates with confidence intervals only, without a confirmatory test.
+
+\subsection{Smallest effect of interest and sample size}\label{sec:sample}
+
+Following Lakens \cite{lakens2022}, we size the study for a smallest effect of
+interest rather than for an assumed effect. We treat a 20\% reduction in time
+to a correct completion on cross-surface tasks as the smallest practically
+relevant effect: on a coordination task of about five minutes it saves one
+minute, which compounds over the many such tasks in a working week, and smaller
+effects would not justify the access and privacy cost of wider scope.
+
+We estimated power by simulating the registered design and analysis
+(\code{analysis/sensitivity\_within.py}): log-normal task times with total
+$\sigma=0.5$ and a person-level share of 0.5 (the assumptions of our original
+submission), a person-specific scope benefit with SD $\tau=0.15$, 80\% correct
+submissions in every condition, a 600\,s task cap, a modest practice effect,
+two cross-surface tasks per condition, and the stratified Cox model of
+\S\ref{sec:analysis}, with 2{,}000 replications per sample size (500 per sensitivity cell). The
+simulated type~I error rate is 3--3.5\%, so the test is slightly conservative.
+Table~\ref{tab:mde} gives power for the 20\% effect. \textbf{The minimum sample
+is \NMIN{} completers}, which gives 80\% power under the central assumptions,
+and the recruitment target is \NTARGET{} to allow for partial sessions. Both are
+multiples of six, so every Williams sequence is used equally often. Below the
+minimum we report estimates and intervals only and make no confirmatory claim
+in either direction. The calculation is re-run on the realised variance
+components at Stage~2.
+
+\begin{table}[t]
+\caption{Power to detect a 20\% reduction (C3 vs.\ C1)}
+\label{tab:mde}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}rrL@{}}
+\toprule
+\textbf{N} & \textbf{Power (central)} & \textbf{Range over $\sigma\in[0.4,0.6]$, $\tau\in[0,0.25]$, correct $\in[0.7,0.9]$} \\
+\midrule
+30 & 0.76 & 0.57--0.94 \\
+36 & 0.82 & 0.60--0.97 \\
+42 & 0.87 & 0.70--0.99 \\
+48 & 0.91 & 0.72--0.99 \\
+60 & 0.96 & 0.81--1.00 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Stopping rule and assignment}
+
+Stopping depends only on the calendar and the completer count
+(\S\ref{sec:recruit}). No outcome is inspected before recruitment closes; the
+only data read during collection are the completer count per sequence and the
+manipulation check. Each new participant is assigned to the least-filled cell
+of Williams sequence $\times$ task-set rotation, with ties broken at random
+\cite{pocock1975sequential}, and to a project at random. At the start of each
+block, participants are told which surfaces the assistant can access, as a
+workspace administrator would configure it.
+
+\subsection{Analysis population}\label{sec:population}
+
+The analysis includes every participant who completed at least one condition
+block. Every task they started is included; a task abandoned before completion
+is censored at the time it was abandoned. Because conditions are within
+subjects, abandonment can differ only by condition or block position. We report
+abandonment by condition and by period and test whether it differs by
+condition. If it does, a sensitivity analysis treats abandoned tasks as
+failures at the task cap.
+
+\subsection{Ethics}
+
+The original protocol was determined exempt by the Michigan Technological
+University IRB. The revised design and compensation will be approved as an
+amendment before the pilot. Participants consent before provisioning. We do not
+collect keystrokes, mouse traces, screen or camera recordings, or data from
+other tabs. Study data are pseudonymous, and the contact details used for
+payment are stored separately and never exported.
+
+% =====================================================================
+\section{Execution Plan}\label{sec:execution}
+% =====================================================================
+
+\subsection{Apparatus and agent}\label{sec:apparatus}
+
+Weld provides a Kanban board, channel-based chat, and GitHub pull requests
+attached to the cards they belong to, with a review surface (description,
+diffs, review state, merge). There is no editor and no build. Every participant
+receives a private clone of one of two fictional seed projects with the same
+structure (12 cards in 3 columns, 2 channels with 18 messages, 3 pull requests
+with diffs) and different domains: \emph{PetTracker}, a pet-care app, and
+\emph{Shelfmark}, a library-lending app. GitHub is served from
+fixtures with no live API, so every task is completable inside the application
+and no session affects another. Fig.~\ref{fig:weld} shows the interface.
+
+The agent is a panel in the workspace. It reaches the workspace only through
+Weld's MCP server, whose read tools are gated by condition and whose write
+tools return proposals that the participant confirms, edits, or rejects in the
+panel. \emph{Agent selection.} We select the model by four criteria fixed
+before piloting: (i) at least 95\% of tool calls well formed in the pilot; (ii)
+a dated snapshot that can be pinned for the whole collection; (iii) a context
+window that holds the full C3 workspace without truncation, so C3 is never
+handicapped by its own context; and (iv) representativeness of assistants
+developers currently use. The registered model is \code{gpt-5.4-2026-03-05} at
+temperature 0.2 with versioned prompts. Because the agent uses a standard tool
+interface, the study can be repeated with another model by changing only the
+model identifier. \emph{Model availability.} If the snapshot is withdrawn
+during collection, we switch to the provider's closest successor and record a
+dated amendment. Each participant completes all three conditions on one
+snapshot, so the condition contrast is always estimated within a snapshot; the
+data are pooled with snapshot as a stratum, and the contrast is also reported
+per snapshot.
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}[t]{175pt}\centering
+\includegraphics[height=115pt,trim=0 8 0 8,clip]{figures/weld-board.png}\\[2pt]
+{\footnotesize (a) Task board with the task indicator}
+\end{minipage}\hfill
+\begin{minipage}[t]{175pt}\centering
+\includegraphics[height=115pt,trim=0 8 0 10,clip]{figures/weld-agent.png}\\[2pt]
+{\footnotesize (b) Agent panel beside the workspace}
+\end{minipage}\hfill
+\begin{minipage}[t]{90pt}\centering
+\includegraphics[height=115pt,trim=635 113 652 104,clip]{figures/weld-review.png}\\[2pt]
+{\footnotesize (c) Pull-request review}
+\end{minipage}
+\caption{Weld on the seeded PetTracker project. Only what the agent can
+retrieve differs across scope conditions.}
+\label{fig:weld}
+\end{figure*}
+
+\subsection{Tasks}\label{sec:tasks}
+
+\emph{Derivation.} Tasks instantiate coordination activities reported in
+studies of developers' work days \cite{meyer2014perceptions,meyer2017worklife}:
+catching up on discussion, informing the team, turning a reported bug into
+tracked work, connecting code changes to their tasks, and closing out work.
+\emph{Task sets.} Three sets (A, B, C) share structure but not content. Each has
+four tasks (Table~\ref{tab:tasks}): a comprehension and a single-surface task,
+which are controls on which we expect no scope effect, a cross-surface task,
+and a conflict task in which a wider surface contains stale or contradictory
+information, for example a card marked done whose pull request was closed
+without merging, or a pull request that chat calls approved but whose review
+requested changes. In the conflict task, merging is wrong. No task is impossible
+in any condition. Tasks state a goal, never a route, and say that the assistant
+is available. \emph{Comparability.} Sets are matched on the surfaces, objects to
+inspect, and required actions in Table~\ref{tab:tasks}. Their difficulty is
+checked in the pilot: if median completion times of the sets differ by more than
+20\%, they are rebalanced before data collection. Task set is counterbalanced
+against condition and enters the model as a fixed effect.
+
+\begin{table}[t]
+\caption{Task structure, identical in each set (A, B, C)}
+\label{tab:tasks}
+\footnotesize
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}Lccc@{}}
+\toprule
+\textbf{Type} & \textbf{Example (set A)} & \textbf{Surf.} & \textbf{Obj.} & \textbf{Act.} \\
+\midrule
+Compre\-hension & Summarise what the team decided in chat this week & 1 & 1 & 0 \\
+Single-surface & Draft a status message on a decision reached in chat & 1 & 1 & 1 \\
+Cross-surface & Turn a bug reported in chat into a card, link the PR that fixes it, tell the reporter & 3 & 3 & 3 \\
+Conflict & Close out a card the team says is finished: verify its PR, merge or not, update the card, tell the team & 3 & 3 & 3 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Instrument validation pilot}\label{sec:pilot}
+
+Before data collection, six to eight developers who meet the eligibility
+criteria and are not involved in the project complete the full session while
+thinking aloud, with a researcher observing remotely. Pilot data are not
+analysed with the main study. The pilot has four objectives, each with a pass
+criterion fixed in advance: (1) \emph{comprehension}: no task is misread by
+more than one pilot participant; (2) \emph{usability}: median SUS $\geq 68$ and
+at least 80\% of tasks completed without help from the observer; (3)
+\emph{manipulation fidelity}: in every agent invocation the logged context
+contains exactly the surfaces of the assigned condition (100\%); and (4)
+\emph{feasibility}: median session length at most 80 minutes, and the set
+difficulty and tool-call criteria above. If a criterion fails, we revise the
+task wording, interface, or session length and re-pilot with new participants.
+All changes are logged as dated amendments to the registered protocol before
+the first main-study session.
+
+\subsection{Procedure}\label{sec:procedure}
+
+\emph{Session} (unproctored, about 70 minutes): consent and screening,
+background questionnaire, orientation, then three blocks. Each block announces
+the assistant's access, presents four tasks with a 1--7 effort rating after
+each, and ends with NASA-TLX, the trust subscales, and the perceived-speedup
+item. An exit survey collects SUS, open-ended items, and demographics. The
+registered build, with its commit hash, is archived before the first session.
+
+\subsection{Analysis plan}\label{sec:analysis}
+
+\paragraph{Manipulation check} Reported before any inferential result: 100\% of
+C1 invocations contain no board or pull-request content, and 100\% of C2
+invocations contain no pull-request content. Any leak is reported, and the
+primary model is refitted without the affected blocks.
+
+\paragraph{Primary model (H1, H2)} A Cox proportional-hazards model of time to
+a correct completion on cross-surface and conflict tasks, stratified by
+participant, with condition, period, task set, and task type (cross-surface or
+conflict) as fixed effects. Stratification removes every person-level
+characteristic, including project, from the contrast. \textbf{The confirmatory
+test of H1 is the C3-versus-C1 coefficient, two-sided at $\alpha=0.05$.} H1 is
+supported if it is significant with a higher hazard of correct completion
+(faster correct work) in C3. We report the hazard ratio with a 95\% confidence
+interval and Kaplan--Meier medians per condition. If Schoenfeld residuals show
+non-proportional hazards, we also report the difference in restricted mean
+time to correct completion at the task cap. H2 refits the model on all tasks
+with a condition $\times$ task type interaction. The C2-versus-C3 contrast,
+which isolates pull-request retrieval, is reported with its interval.
+\emph{Interpreting disagreement:} we report the correctness rate (mixed
+logistic model) and the log time of correct completions (linear mixed model)
+separately. If they point in opposite directions, the combined outcome remains
+primary and the trade-off is described; a time reduction with lower
+correctness is not interpreted as higher effectiveness.
+
+\paragraph{Correctness coding} All submissions from all participants are
+scored. Log-checkable rubric items are scored automatically; the rest are coded
+by two researchers from an export with condition, agent transcript, and timing
+removed. We report weighted Cohen's $\kappa$ before adjudication by a third
+coder, also blind.
+
+\paragraph{Timing validity} Fits on idle-adjusted time and excluding
+interrupted tasks are reported beside the primary fit, and any difference is
+reported.
+
+\paragraph{Cognitive load (H3)} Raw NASA-TLX per block in a linear mixed model
+with condition and period as fixed effects and a participant random intercept.
+
+\paragraph{Reliance (H4)} Acceptance, delegation share, verification, and
+override by condition, from mixed models with a participant random intercept,
+reported separately for reversible actions and merge. Each proposal is scored
+correct or incorrect against the seeded ground truth. Calibration compares
+acceptance of correct and incorrect proposals, mainly on conflict tasks, where
+incorrect proposals are expected. An interval spanning both zero and a
+substantial gap is reported as uninformative.
+
+\paragraph{Perception versus behaviour (H5)} The primary H5 estimate is the
+within-person association between each trust subscale and the block's
+measured effectiveness (proportion correct, median time), from a mixed model,
+compared with the association between trust and condition. Other
+perception--performance associations are exploratory and carry
+Benjamini--Hochberg adjusted $p$-values. Internal consistency is reported per
+trust subscale.
+
+\paragraph{Deviations} The analysis pipeline is version-controlled and tested
+on synthetic data of the shape of the real exports, and is archived with a DOI
+before the first session. Any departure from this plan is listed at the head of
+the Stage~2 results with its reason.
+
+\subsection{Threats to validity}\label{sec:threats}
+
+\emph{Mitigated by design.} Confounding of scope with action capability: actions
+are identical and confirmed in every condition (\S\ref{sec:iv}). Built-in
+outcomes: control and conflict tasks, and no task impossible in any condition
+(\S\ref{sec:tasks}). Individual differences: within-subjects contrast
+(\S\ref{sec:confounds}). Order and learning: Williams design with period in the
+model. Task-set difficulty: matching, pilot check, and counterbalancing.
+Speed--accuracy trade-off: correctness is part of the primary outcome.
+Instrument validity: pre-registered pilot (\S\ref{sec:pilot}). Snapshot
+withdrawal: within-snapshot contrast (\S\ref{sec:apparatus}). Low-effort
+participation: idle rule and blind correctness scoring.
+
+\emph{Remaining.} (i) \emph{One coordination environment} with a partial,
+fixture-backed view of GitHub (no CI output, no review threads, no code
+browsing). The conditions are permissions on a standard tool interface and can
+be repeated elsewhere, but the size of a scope effect depends on how
+information is distributed across surfaces, which is specific to our projects.
+Our results show whether retrieval scope matters for coordination work of this
+kind; they do not estimate its effect for other workspaces or agents.
+(ii) \emph{Seeded projects} are needed for control and privacy but are smaller
+and cleaner than real ones; the conflict tasks add the stale and contradictory
+information real workspaces contain, and two projects show whether the effect
+depends on content. (iii) \emph{One agent model}, selected by the criteria in
+\S\ref{sec:apparatus}. (iv) \emph{Stakes}: apart from merge, agent actions are
+low-stakes and reversible. (v) \emph{Coordination only}: participants do not
+write code, and the agent does not act autonomously. (vi) \emph{Sample}: a
+student-weighted sample in unproctored sessions; students can approximate
+professionals on tasks within their experience \cite{salman2015students}, and
+our tasks need no codebase knowledge, but we generalise no further than the
+sample. A factorial design crossing information with action permissions would
+separate the two dimensions further but needs a larger sample; we leave it to
+future work.
+
+\subsection{Timeline}
+
+Software changes, the IRB amendment, and the validation pilot follow Stage~1
+notification and are completed in January 2027. Data collection runs from
+1~February to 31~March 2027, extended once to 30~April 2027 if the minimum is
+not met. Stage~2 is submitted to EMSE within three months of close.
+
+% =====================================================================
+\section*{Data Availability}
+% =====================================================================
+
+The Weld source code is at \url{https://github.com/Weldtool/Weld}. The seed
+projects, task scripts, telemetry schema, rubric, survey instrument, consent
+text, and analysis pipeline will be public with the Stage~1 preprint in a
+DOI-archived snapshot. Anonymised participant data will be released at
+Stage~2.
+
+\bibliographystyle{IEEEtran}
+\bibliography{weld-tosem}
+
+\end{document}
