@@ -84,7 +84,11 @@ the final survey. Payment is the same for everyone who completes it; it does not
 depend on how fast you are, how well you do, or whether you use the AI
 assistant. If you stop before finishing, you will not receive the gift card.
 The gift card is sent to the email address you gave, within [N] business days of
-completion.** [Confirm gift-card vendor and any tax/payment-record requirement.]
+completion.** **MTU Financial Services & Operations will be told your name (and M-number if you
+are affiliated with MTU) and the amount paid to you, but no other information
+about your participation in the study.** [HRPP/FSO: confirm how participants who
+are nonresidents for tax purposes are paid, and add the W-8BEN wording from the
+MTU compensation procedure if it applies. Confirm the gift-card vendor.]
 
 **Is participation voluntary?**
 Yes. You may decline to answer any question and may stop at any time by closing

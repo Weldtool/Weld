@@ -24,8 +24,8 @@ workspace.
 - **Voluntary:** taking part is entirely optional. It is not connected to any
   course and does not affect grades or standing.
 
-To take part, request an access code and read the consent information here:
-[LINK]
+To take part, email [awsadler@mtu.edu] to request a single-use access code, then
+open the study link: [LINK]. Eligibility and consent are checked in the app.
 
 Questions: [awsadler@mtu.edu]. This study is overseen by the MTU IRB
 (protocol IRB-2026-111).
@@ -52,14 +52,9 @@ One online session, about an hour · US$5 gift card on completion · 18+ with 1+
 year of programming experience · [LINK or QR code] · [awsadler@mtu.edu] ·
 MTU IRB-2026-111
 
-## 5. Screening questions (before an access code is issued)
-
-1. Are you 18 or older? (yes / no)
-2. How many years of programming experience do you have? (none / under 1 / 1-2 / 3-5 / over 5)
-3. Have you used an issue tracker or task board? (yes / no)
-4. Have you used a team chat tool? (yes / no)
-5. Have you used GitHub? (yes / no)
-6. Email address (used only to send the access code and the gift card)
-
-Eligible = yes to 1, 3, 4, 5 and an answer of 1-2 years or more on 2.
-Ineligible people get a polite thank-you and no code.
+## 5. Screening
+Screening happens inside the application, after the consent screen (see
+`forms/WELD_PARTICIPANT_FLOW_v1.3.md`, section 4). The only thing collected
+before consent is the email of someone who writes to request an access code.
+Ineligible answers (under 1 year of programming; none of issue tracker, chat
+and Git/GitHub; extensive prior Weld use) end the session and store nothing.

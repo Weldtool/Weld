@@ -37,8 +37,16 @@ produced no completed sessions. No outcome data from that round are analysed.
   days. Vendor: [vendor].
 - Payment is conditional on completion only. Someone who stops early is not paid
   and is told so before they start.
-- Payment records contain name/email and amount only, and are kept separate
-  from study responses. [Add any university payment-reporting requirement.]
+- Per MTU's Procedures for Human Subject Research Compensation (effective
+  05/21/2026): a payment log is kept with study title, IRB number, dates, amounts
+  and names (plus M-numbers for MTU-affiliated people), stored separately from
+  study responses and linked only by participant code. Because total payment is
+  under $100 per person, the dates, amounts and names are reported to Financial
+  Services and Operations (FSO) at study completion and at each calendar year end
+  while ongoing. The consent includes the required FSO sentence.
+- Participants known to be nonresidents for tax purposes can only be paid by
+  university check with a W-8BEN and 30% withholding. [Decide and state how this
+  is handled for a US$5 payment; see open items.]
 - Single-use access codes prevent repeat sessions and double payment.
 
 ## 5. Coercion and undue influence
@@ -85,6 +93,8 @@ extension, or note the renewal date: [date].
 - Confirm whether the protocol is approved or exempt, and that the exempt
   category still applies once payment and identifiable email linkage are added.
 - Confirm the correct contact emails.
-- Gift-card vendor, delivery time, and any payment-record rule.
+- Gift-card vendor and delivery time.
+- How nonresident-for-tax participants are paid (check only, W-8BEN, 30%
+  withholding under MTU policy), and whether to ask residency at sign-up.
 - Server-log retention (IP addresses).
 - Coder names and training.
