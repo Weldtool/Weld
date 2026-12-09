@@ -210,7 +210,7 @@ As that happens, the design question shifts from how well a model generates code
 to how much of the surrounding work an agent should be admitted into, and on
 what terms of trust \cite{roychoudhury2025trust}. This study takes the narrowest
 useful slice of that question --- how much of a shared workspace an agent may see
-and act on --- and measures its effect on the person working alongside it. Four
+and act on --- and measures its effect on the person working alongside it. Five
 literatures bear on it, and each leaves the same gap.
 
 \subsection{AI assistants in software engineering practice}
@@ -233,11 +233,39 @@ these tools chiefly to move faster and avoid recalling syntax, while their
 dominant complaint is an inability to steer output toward requirements they hold
 in their heads \cite{liang2024largescale}.
 
-Across all four, the unit of study is code authored in an editor. Almost none
+Controlled trials disagree on the net effect. Peng et al.\ found that developers
+given an assistant implemented a small HTTP server 55.8\% faster than a control
+group \cite{peng2023impact}. Becker et al.\ found the opposite for experienced
+open-source developers working on issues in their own repositories: with AI
+tools allowed they took 19\% \emph{longer}, while believing afterwards that they
+had been sped up \cite{becker2025measuring}. The difference in task --- a
+self-contained greenfield program versus work embedded in a large existing
+context --- is the kind of moderator our task-type factor makes explicit.
+
+Across all of these, the unit of study is code authored in an editor. Almost none
 examines an assistant operating on the coordination surfaces --- issue trackers,
 team chat, code review --- where a large share of software work is actually
 transacted, and where an agent's usefulness depends on reaching across
 boundaries rather than on generating a good token sequence.
+
+\subsection{Bots and agents beyond the editor}
+
+Assistance on the coordination surfaces predates language models. Storey and
+Zagalsky framed bots as a productivity layer across developers' communication,
+information, and collaboration work, not only their code
+\cite{storey2016disrupting}. Wessel et al.\ characterised the bots that
+open-source projects run on GitHub to triage issues, screen pull requests, and
+welcome newcomers \cite{wessel2018power}. Those bots act on fixed triggers with a
+scope set by their author; they do not converse, and their reach is not a
+variable anyone has manipulated.
+
+Language-model agents now act on the same surfaces. SWE-agent showed that the
+design of the \emph{agent--computer interface} --- which commands an agent has,
+and what each one returns to it --- changes how many real GitHub issues it
+resolves \cite{yang2024sweagent}. What an agent can see and do is therefore
+already treated as a first-order design variable, but only for an agent working
+alone and scored against a test suite. Whether the same variable matters to a
+person working beside the agent is the question this study asks.
 
 \subsection{Context and agent capability}
 
@@ -250,6 +278,10 @@ in-file context, and found that supplying cross-file context lifts performance
 sharply \cite{ding2023crosscodeeval}. Jimenez et al.\ pushed the unit of work up
 to whole GitHub issues requiring repository-scale reasoning, where the models of
 the day resolved only a small percentage of tasks \cite{jimenez2024swebench}.
+More is not monotonically better: Liu et al.\ found that models use information
+placed in the middle of a long context markedly worse than information at its
+beginning or end \cite{liu2024lost}, so a wider scope can also bury what
+matters.
 
 These are results about model output, measured against ground truth with no
 person present. That more context yields better generations does not establish
@@ -279,6 +311,16 @@ would require a fragmented-tools arm that this design does not have
 
 \subsection{Trust, reliance, and the perception--behaviour gap}
 
+Parasuraman, Sheridan, and Wickens decomposed automation into four functions ---
+information acquisition, information analysis, decision selection, and action
+implementation --- each of which can be automated to a different degree
+\cite{parasuraman2000model}. Our conditions map onto that decomposition. A
+chat-only agent acquires and analyses a narrow slice of the workspace and can
+only advise; the wider scopes extend acquisition to the board and GitHub and
+add action implementation on them. Agent scope is in this sense a level of
+automation applied to a coordination workspace, and it inherits that
+literature's central concern.
+
 The automation literature settled long ago that the interesting quantity is not
 trust but its \emph{calibration}. Parasuraman and Riley organised the failure
 modes as misuse, disuse, and abuse --- over-reliance on automation, neglect of
@@ -299,7 +341,10 @@ people who most need them \cite{bucinca2021trust}. In the software setting,
 Ziegler et al.\ found that developers' \emph{perceived} productivity with a code
 assistant tracked suggestion acceptance rate more closely than any measure of
 retained output \cite{ziegler2022productivity} --- perception keying on a visible
-signal rather than on a result.
+signal rather than on a result. Perry et al.\ found that participants with an AI
+assistant wrote less secure code while rating their code as more secure
+\cite{perry2023insecure}, and the experienced developers in Becker et al.'s trial
+felt faster while measurably slower \cite{becker2025measuring}.
 
 The pattern across these is that something \emph{visible} about an assistant
 drives trust independently of whether it drives performance. Agent scope is
@@ -309,6 +354,11 @@ whether trust follows the scope or follows the effectiveness. That is RQ3, and
 it is the finding here most likely to transfer beyond this apparatus --- because
 the decision it informs, how much reach to grant an assistant, is one every team
 deploying one now has to make.
+
+The design that follows draws on established guidance for controlled
+experiments of software engineering tools with human participants
+\cite{ko2015practical}, in particular on recruitment, task design, and
+measuring time and success together.
 
 % =====================================================================
 \section{Study Design}\label{sec:design}
@@ -591,7 +641,8 @@ manual baseline tasks $\rightarrow$ a post-baseline NASA-TLX $\rightarrow$ six
 agent tasks in the assigned condition $\rightarrow$ the exit survey. Condition
 assignment uses adaptive minimisation at provisioning time (each participant
 goes to the least-filled condition, ties broken at random) rather than simple
-randomisation, which keeps the cells balanced at this sample size.
+randomisation, which keeps the cells balanced at this sample size
+\cite{pocock1975sequential}.
 
 Realised sample: $N=\NUM{N}$ (\NUM{n} C1, \NUM{n} C2, \NUM{n} C3),
 \NUM{n} excluded (\NUM{reasons}). \todo{CONSORT-style participant flow diagram
@@ -1223,7 +1274,10 @@ between-condition difference.
 
 \paragraph{Sample size and setting.} Roughly 7--10 participants per cell, on a
 seeded fictional project, in unproctored self-serve sessions, with a
-student-weighted sample. \todo{State the realised sample's demographics and be
+student-weighted sample. Students can approximate professionals on tasks
+within their experience \cite{salman2015students}, and our tasks require no
+knowledge of an existing codebase, but we generalise no further than the
+sample. \todo{State the realised sample's demographics and be
 specific about what it does and does not generalise to.}
 
 % =====================================================================
