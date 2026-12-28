@@ -1,0 +1,425 @@
+% SANER 2027 Registered Reports -- Submission 442 -- Response letter
+%
+% Layout follows the EMSE response-letter example:
+%   reviewer comments  -> black, label highlighted green (R1.1)
+%   our answers        -> blue, bold label (A1.1)
+%   text changed/added in the report -> blue, inside a black box
+%
+% BUILD AND CHECK:  ./build-submission.sh   (report, then this letter, then one PDF)
+%   This letter has no bibliography: \rc{key} prints the REPORT's reference
+%   number, read from build/report-cites.tex, which the script generates.
+%   Section numbers below follow the revised report; check them against
+%   build/WELD_SANER_RR_STAGE1.aux if the report's structure changes.
+%
+% Page budget (SANER RR): report <= 8 pages; report + letter <= 12 pages + 1 page
+% of references. The report is 7 pages including ~1.25 pages of references, so
+% this letter must stay within 6 pages.
+
+\documentclass[10pt]{article}
+\usepackage[margin=1.5cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2.5pt}
+
+\definecolor{ansblue}{HTML}{0000FF}
+
+% Reviewer comment: \R{label}{quote}
+\newcommand{\R}[2]{\par\medskip{\small\colorbox{green}{\textbf{R#1.}}~#2\par}}
+% Our answer: \A{label}{text}
+\newcommand{\A}[2]{\par\smallskip{\color{ansblue}\textbf{A#1.}~#2}\par}
+% Where the report changed
+\newcommand{\Where}[1]{\par{\color{ansblue}\small\textbf{Changed in the report:} #1}\par}
+% Text changed or added in the report: blue, black box
+\newtcolorbox{change}[1][]{colback=white, colframe=black, boxrule=0.5pt,
+  arc=0pt, left=4pt, right=4pt, top=1pt, bottom=1pt, before skip=3pt,
+  after skip=3pt, breakable, fontupper=\color{ansblue}\small, #1}
+% Placeholders (remove all before submitting)
+\newcommand{\PH}[1]{\colorbox{yellow}{\textcolor{black}{\textbf{[#1]}}}}
+
+% Citations use the REPORT's reference numbers.
+\IfFileExists{build/report-cites.tex}{\input{build/report-cites.tex}}{}
+\makeatletter
+\newcommand{\rc}[1]{[\@for\rc@k:=#1\do{\ifx\rc@first\relax\else, \fi
+  \let\rc@first\@empty
+  \@ifundefined{rc@\rc@k}{\textbf{??}\PackageWarning{letter}{unknown report citation \rc@k}}%
+    {\@nameuse{rc@\rc@k}}}\let\rc@first\relax]}
+\let\rc@first\relax
+\makeatother
+
+% --- keep in sync with WELD_SANER_RR_STAGE1.tex ---
+\newcommand{\PAY}{US\$15}
+\newcommand{\NMIN}{36}
+\newcommand{\NTARGET}{42}
+
+\begin{document}
+
+{\color{ansblue}
+\textbf{Response to the Reviewers --- SANER 2027 Registered Reports Track, Submission 442}\\
+\emph{How Much Should an Agent See? Agent Scope, Reliance, and Trust on Developer Coordination Tasks}
+
+Dear Program Committee Co-Chairs and Reviewers,
+
+We sincerely thank the three reviewers for their careful and constructive reviews. Their comments
+showed us real weaknesses in the original design, and we have taken every one of them on board.
+All three reviewers identified the same central problem: each condition widened both what the agent
+could \emph{see} and what it could \emph{do}, and some tasks could only succeed in the wider
+conditions, so parts of the result were predictable in advance. Rather than reframe
+the study, we have redesigned it. No data have been collected under either design. The main changes
+are:
+
+\begin{enumerate}[leftmargin=*,itemsep=0pt,topsep=1pt]
+  \item \textbf{Scope now varies information only.} All conditions share one action set, and every
+        agent action is a proposal the participant confirms. Only what the agent can retrieve
+        differs (R1.6, R2.2, R2.4).
+  \item \textbf{Outcomes are no longer built in.} Each block has control tasks on which scope should
+        not help and a conflict task on which wider context is stale or contradictory. No task is
+        impossible in any condition (R1.5, R2.2, R2.3).
+  \item \textbf{Within-subjects design}, Williams-balanced, over three matched task sets and two
+        seeded projects (R1.2, R1.7, R3.2).
+  \item \textbf{Measures:} one primary outcome, time to a \emph{correct} completion; correctness for
+        every participant; reliance defined identically in every condition; a validated trust scale
+        (R1.8, R1.9).
+  \item \textbf{Feasibility:} paid recruitment through three channels, a sample sized for a smallest
+        effect of interest, no confirmatory test below that sample, and a pre-registered validation
+        pilot (R1.1--R1.3).
+  \item \textbf{Scope of claims:} Weld is presented as the instrument; the agent uses a standard tool
+        interface (MCP); ``Weld'' is removed from the title; the Threats section separates
+        mitigated from remaining threats; the text is rewritten in a neutral tone (R1.12, R1.13,
+        R2.1, R2.6, R3.1).
+\end{enumerate}
+
+Reviewer comments are quoted in full. For each comment we list where the report changed, and boxes
+show text added to the report (abridged with [\ldots] to respect the 12+1-page limit). Section, table,
+and reference numbers refer to the revised report.
+
+Sincerely,\\
+The Authors
+}
+
+% =====================================================================
+\section*{Reviewer 1}
+
+\R{1.1}{``My first concern relates to participant recruitment. The authors report that a previous recruitment round did not yield any completed sessions. Although the revised protocol introduces monetary compensation and changes the recruitment period, I could not find sufficient justification for why these changes would allow the authors to reach the expected sample size. Moreover, participants will receive USD 5 for an experiment lasting approximately one hour. How did the authors establish the compensation and assess its adequacy for the target population? I would expect a more concrete recruitment strategy, supported by evidence of its feasibility, together with mitigation strategies should recruitment remain unsuccessful.''}
+
+\A{1.1}{Thank you for these concrete questions. USD~5 for an hour was not adequate, and the original plan
+gave no evidence of feasibility. We raised compensation to \PAY{} for a session of about 70 minutes,
+in line with our institution's hourly rate for student research assistants. We added Prolific's
+developer screener as a recruitment channel, fixed the recruitment window, added one pre-specified
+extension, and stated what happens if recruitment still falls short. The pilot now also checks
+feasibility before recruitment opens.}
+\Where{\S V-A (compensation, channels, window, fallback); \S V-C (stopping rule); \S VI-C, objective
+(4) (feasibility); \S VI-G (timeline).}
+\begin{change}
+Participants receive US\$15 for a completed session of about 70 minutes, in line with the
+institution's hourly rate for student research assistants. [\ldots] We recruit through three
+channels: (i) Prolific with its software-developer screener, (ii) university course and departmental
+lists during the academic term, and (iii) developer communities. [\ldots] The earlier round offered no
+compensation and ran outside the academic term; both have been changed. Recruitment runs from
+1~February to 31~March 2027. If the minimum sample is not reached, the window is extended once, to
+30~April 2027. If it is still not reached, we report the study as a pilot: estimates with confidence
+intervals only, without a confirmatory test.
+\end{change}
+
+\R{1.2}{``Related to recruitment, I appreciate the sensitivity analysis presented in Table III. However, even if the authors reach the target of 45 participants, the experiment remains sensitive primarily to relatively large effects. I would expect the authors to discuss what constitutes a scientifically or practically relevant effect in the investigated context and justify the sample size accordingly. Moreover, the authors plan to conduct the confirmatory analysis even if the minimum sample size is not reached. While reporting such an analysis is reasonable, I am concerned about the informativeness of the resulting evidence. A registered report should provide sufficient confidence that the proposed methodology can produce meaningful conclusions regardless of whether the hypotheses are supported.''}
+
+\A{1.2}{Both concerns are addressed in the revision. First, the report now states a
+smallest effect of interest, following Lakens \rc{lakens2022}, and the sample is sized to detect it.
+Second, the move to a within-subjects design removes between-person variance from the confirmatory
+contrast, which is what limited sensitivity before. We simulated the registered design and analysis
+under our original variance assumptions; the script is released with the report. Third, the
+confirmatory test is no longer run below the minimum sample.}
+\Where{\S V-B (rewritten); Table~III (replaced: power for the 20\% effect, with a sensitivity
+range); \S V-A and \S V-C (no confirmatory test below the minimum).}
+\begin{change}
+We treat a 20\% reduction in time to a correct completion on cross-surface tasks as the smallest
+practically relevant effect: on a coordination task of about five minutes it saves one minute, which
+compounds over the many such tasks in a working week, and smaller effects would not justify the
+access and privacy cost of wider scope. [\ldots] The minimum sample is 36 completers, which gives 80\%
+power under the central assumptions, and the recruitment target is 42 to allow for partial sessions.
+[\ldots] Below the minimum we report estimates and intervals only and make no confirmatory claim in
+either direction.
+\end{change}
+
+\R{1.3}{``I also have concerns regarding Weld as an experimental instrument: has the application been previously evaluated or successfully used by participants representative of the target population? While the authors report technical verification and plan internal pilot sessions, I could not identify a sufficiently detailed procedure to assess the suitability of the instrument for investigating developer behavior. The technical functioning of the application does not necessarily establish its validity as an experimental instrument. Considering that the authors developed Weld specifically for this experiment, I would expect a more structured validation procedure, including explicit objectives, participant selection, and criteria for determining whether the instrument is suitable for the study.''}
+
+\A{1.3}{Technical verification indeed does not establish validity as an instrument, and
+we have added the structured procedure the reviewer describes: a pre-registered validation pilot with
+explicit objectives, participant selection, and pass criteria fixed in advance.}
+\Where{\S VI-C (new section); \S VI-D (pilot precedes the first session); \S VI-G (timeline).}
+\begin{change}
+Before data collection, six to eight developers who meet the eligibility criteria and are not
+involved in the project complete the full session while thinking aloud, with a researcher observing
+remotely. [\ldots] (1) \emph{comprehension}: no task is misread by more than one pilot participant;
+(2) \emph{usability}: median SUS $\geq 68$ and at least 80\% of tasks completed without help from the
+observer; (3) \emph{manipulation fidelity}: in every agent invocation the logged context contains
+exactly the surfaces of the assigned condition (100\%); and (4) \emph{feasibility}: median session
+length at most 80 minutes [\ldots] If a criterion fails, we revise the task wording, interface, or
+session length and re-pilot with new participants.
+\end{change}
+
+\R{1.4}{``Moreover the figure depicting the UI are on a dark theme and very small thus hard to see.''}
+
+\A{1.4}{Thank you for pointing this out. Fig.~1 is redrawn with
+light-theme screenshots. It now has two panels instead of three, each cropped to the relevant part of
+the screen and printed larger, so the interface text is legible at print size.}
+\Where{Fig.~1.}
+
+\R{1.5}{``Regarding the experimental tasks, I could not fully understand how the authors identified and selected them, nor how they assessed their representativeness and difficulty. In particular, the confirmatory analysis relies on two cross-surface tasks whose characteristics explicitly favor the operational capabilities available in the wider-scope conditions. For instance, T6 is designed so that the agent can identify the correct pull request only when it has access to GitHub. While I understand the rationale behind such a design, I am concerned that the experiment may primarily capture the benefits of automating specific predefined operations rather than provide broader insights into developer coordination activities. I would therefore expect a stronger justification of the task selection and a clearer discussion of the extent to which the findings can be generalized beyond these tasks. Similarly, the authors should explain how they establish the comparability of the baseline and agent-phase tasks.''}
+
+\A{1.5}{This comment led us to redesign the task set completely. (i) Tasks are now
+derived from coordination activities reported in studies of developers' work days
+\rc{meyer2014perceptions,meyer2017worklife}. (ii) No task is impossible in any condition: tools accept
+objects the participant names, so in C1 the participant can find the pull request and hand it to the
+agent, and the old T6 now measures how costly that is. (iii) Wider scope can now hurt: each set has a
+conflict task. (iv) The manual baseline phase is removed; three task sets are matched, checked in the
+pilot, and counterbalanced against condition.}
+\Where{\S VI-B (rewritten); Table~IV (replaced); \S III (H1, H2); \S IV-C (task set as a control).}
+\begin{change}
+Tasks instantiate coordination activities reported in studies of developers' work days [\ldots]
+Three sets (A, B, C) share structure but not content. Each has four tasks: a comprehension and a
+single-surface task, which are controls on which we expect no scope effect, a cross-surface task, and
+a conflict task in which a wider surface contains stale or contradictory information [\ldots] No task
+is impossible in any condition. [\ldots] Sets are matched on the surfaces, objects to inspect, and
+required actions in Table~IV. Their difficulty is checked in the pilot: if median completion times of
+the sets differ by more than 20\%, they are rebalanced before data collection.
+\end{change}
+
+\R{1.6}{``Another concern relates to the operationalization of agent scope: as presented in Table I, the experimental conditions simultaneously vary the information accessible to the agent and its operational capabilities. The authors acknowledge this limitation and explicitly define scope as encompassing both dimensions. However, in Section VI-E, they argue that the comparison between C2 and C3 isolates context, although these configurations also differ in their operational capabilities. Consequently, I do not see how the proposed design would allow the authors to distinguish the benefits associated with additional information from those associated with the automation of additional operations. I would encourage the authors to either revise the experimental design or consistently restrict the interpretation of the findings to the combined effect of these dimensions.''}
+
+\A{1.6}{We chose to revise the design rather than restrict the interpretation. All conditions now share one action set, every
+action is a proposal the participant confirms, and only retrieval differs. The claim that C2 vs.\ C3
+isolates context is now true by construction.}
+\Where{\S IV-A (rewritten); Table~I (replaced); \S II-E (conditions vary information acquisition
+only); \S VI-F (removed the bundling threat).}
+\begin{change}
+We define scope as \emph{the set of workspace surfaces the agent can retrieve without the
+participant's help}. Action capability is held constant: in every condition the agent has the same
+tools, each tool call is shown to the participant as a proposal, and nothing is executed without
+confirmation. Tools accept objects the participant names [\ldots] Any difference between conditions is
+therefore a difference in what the agent can find, not in what it is allowed to do.
+\end{change}
+
+\R{1.7}{``I also struggled to understand how the confounding and control variables presented in Section IV-C were identified and selected. For instance, the authors use baseline execution time to account for individual differences but manual task performance does not necessarily capture participants' ability to interact with AI agents. Previous experience with AI agents, professional experience, familiarity with coordination tools, and individual differences in delegation behavior may influence the investigated outcomes. Considering the relatively small sample size and the allocation strategy, I would expect a more systematic identification of potential confounding factors and a stronger justification of how the experimental design accounts for them.''}
+
+\A{1.7}{Thank you; baseline time was indeed a weak proxy, and the revised design no longer relies on it. With scope within subjects,
+person-level characteristics cannot confound the contrast, and the primary model is stratified by
+participant. We now name each remaining within-person threat with its control, and we record every
+variable the reviewer lists, chosen from prior work.}
+\Where{\S IV-C (rewritten); \S VI-D (background questionnaire); \S VI-E (stratified model).}
+\begin{change}
+Because each participant experiences all three conditions, person-level characteristics cannot
+confound the condition contrast. The remaining within-person threats are controlled by design:
+\emph{order and learning} by a Williams design over the six condition orders, with period as a fixed
+effect; \emph{task difficulty} by counterbalancing three matched task sets against conditions [\ldots];
+and \emph{project} by assigning each participant one of two seeded projects at random. Before the
+session we record [\ldots] years of programming and professional experience, frequency of AI-assistant
+and agent use, familiarity with Kanban boards, team chat, and pull requests, and propensity to trust
+automation.
+\end{change}
+
+\R{1.8}{``Regarding RQ1, I find a partial misalignment between the research question, which investigates effectiveness, and H1, which primarily investigates execution time. Although the authors also analyze correctness, I could not identify predefined criteria for interpreting conflicting results between these two measures. For instance, how would the authors interpret a statistically significant reduction in execution time accompanied by lower correctness? Moreover, correctness will be assessed on a subset of participants if recruitment exceeds ten participants per condition, whereas execution time will be assessed on the entire available sample. I would expect the authors to better motivate this choice and specify how the two dimensions will be jointly interpreted.''}
+
+\A{1.8}{We agree on all three points. H1 now uses one outcome that includes correctness, \emph{time to
+a correct completion}: incorrect, abandoned, and timed-out tasks are censored, so a speed gain bought
+with errors shows up as more censoring, not shorter times. The report now answers the reviewer's
+interpretation question explicitly. The coding cap is removed: every submission is scored.}
+\Where{\S III (RQ1, H1); \S IV-B and Table~II (primary outcome); \S VI-E (Cox model, interpretation
+rule, coding of all submissions); former \S V-E ``Coded subset'' removed.}
+\begin{change}
+If they point in opposite directions, the combined outcome remains primary and the trade-off is
+described; a time reduction with lower correctness is not interpreted as higher effectiveness.
+[\ldots] All submissions from all participants are scored. Log-checkable rubric items are scored
+automatically; the rest are coded by two researchers from an export with condition, agent transcript,
+and timing removed.
+\end{change}
+
+\R{1.9}{``I have similar concerns regarding the operationalization of reliance and trust, since as acknowledged by the authors, the delegation ratio is necessarily zero for C1 because the agent cannot execute tool calls thus the metric is partly determined by the experimental condition rather than solely by participant behavior. A participant may systematically follow the recommendations provided by the C1 agent without such behavior being captured by the delegation ratio. Similarly, I would appreciate a stronger justification of the three items used to operationalize trust and their suitability for the investigated phenomenon. Although these analyses are exploratory, I believe the validity and comparability of the measurements remain important methodological considerations.''}
+
+\A{1.9}{Thank you; both are fixed. Because every condition now uses propose-and-confirm actions,
+reliance is measured identically in all three. The three ad hoc trust items are replaced with the
+subscales of K\"orber's validated questionnaire \rc{korber2019}, which builds on the Lee and See model
+\rc{lee2004trust} we already used.}
+\Where{\S IV-B and Table~II (reliance and trust measures); \S VI-E (reliance and H5 analyses).}
+\begin{change}
+\emph{Reliance} is measured identically in all conditions: (i) acceptance rate [\ldots]; (ii) delegation
+share [\ldots]; (iii) verification, whether the participant opened the affected object before
+confirming; and (iv) override, proposals edited or rejected. [\ldots] \emph{Trust} is measured after
+each block with the Reliability/Competence, Understanding/Predictability, and Trust in Automation
+subscales of K\"orber's questionnaire [\ldots]
+\end{change}
+
+\R{1.10}{``Regarding the execution plan, I appreciate that the authors account for the potential withdrawal of the selected LLM snapshot. However, given the already limited sample size and recruitment difficulties, the inability to aggregate participants across model snapshots introduces an additional risk to the confirmatory analysis.''}
+
+\A{1.10}{The within-subjects design removes most of this risk, and the report now states how
+a withdrawn snapshot is handled.}
+\Where{\S VI-A (model availability; replaces the never-pool rule in the former \S VI-C).}
+\begin{change}
+Each participant completes all three conditions on one snapshot, so the condition contrast is always
+estimated within a snapshot; the data are pooled with snapshot as a stratum, and the contrast is also
+reported per snapshot.
+\end{change}
+
+\R{1.11}{``Moreover, I found an apparent inconsistency between Section V-E, which refers to completers for instrumented measures, and Section VI-D(h), which includes completed tasks from participants who abandon the experiment. I would encourage the authors to clarify the analysis population and better account for potential differences in abandonment rates across conditions.''}
+
+\A{1.11}{Thank you for catching this; the two sections disagreed. There is now one definition.}
+\Where{\S V-D (new section); former \S V-E and \S VI-D(h) removed.}
+\begin{change}
+The analysis includes every participant who completed at least one condition block. Every task they
+started is included; a task abandoned before completion is censored at the time it was abandoned.
+[\ldots] We report abandonment by condition and by period and test whether it differs by condition. If
+it does, a sensitivity analysis treats abandoned tasks as failures at the task cap.
+\end{change}
+
+\R{1.12}{``Overall, although the authors acknowledge several limitations in Section VI-E, I believe that the distinction between identifying a threat and effectively mitigating it should receive greater attention. In particular, recruitment feasibility, experimental instrument validity, task representativeness, statistical sensitivity, and measurement validity require further consideration before executing the study.''}
+
+\A{1.12}{We have restructured the section into two lists: threats \emph{mitigated by design},
+each with its mitigation and section, and \emph{remaining} threats, each with its consequence for
+interpretation.}
+\Where{\S VI-F (restructured).}
+\begin{change}
+\emph{Mitigated by design.} Confounding of scope with action capability: actions are identical and
+confirmed in every condition. Built-in outcomes: control and conflict tasks [\ldots] \emph{Remaining.}
+(i) One coordination environment [\ldots] (ii) Seeded projects [\ldots] (iii) One agent model [\ldots]
+(iv) Stakes [\ldots] (v) Coordination only [\ldots] (vi) Sample [\ldots]
+\end{change}
+
+\R{1.13}{``Finally, I found the manuscript occasionally colloquial and overly defensive when discussing methodological choices and limitations. I would encourage the authors to adopt a more neutral scientific tone and better contextualize the research questions and hypotheses, including the rationale connecting them to the existing literature and the proposed experimental design.''}
+
+\A{1.13}{Thank you for this advice. We rewrote the report in a neutral tone and removed passages defending
+our own choices. Each RQ is now introduced with the prior work that motivates it.}
+\Where{\S I (rewritten); \S III (new opening paragraph); \S VI-F (rewritten).}
+\begin{change}
+Retrieval studies show that context improves model output but not whether it helps the person, which
+motivates RQ1. The automation literature shows that reliance is often miscalibrated, which motivates
+RQ2. Studies of AI assistants show that perceived and measured productivity diverge, which motivates
+RQ3.
+\end{change}
+
+\R{1.14}{``While I recognize the relevance of the research topic and the effort devoted to developing the experimental infrastructure and analysis plan, I am not sufficiently confident that the proposed methodology, if executed as currently described, would provide reliable and sufficiently informative evidence to address the research questions. I believe that several methodological aspects require extensive revision.''}
+
+\A{1.14}{We thank the reviewer for this candid assessment, which shaped the whole revision. The manipulation, tasks, primary outcome, sample size, measures, instrument validation, analysis population, and threats have all changed (A1.1--A1.13). We hope the revised protocol now gives the reviewer confidence that the study will produce informative evidence whichever way the results fall.}
+
+% =====================================================================
+\section*{Reviewer 2}
+
+\R{2.1}{``In effect, this study reads like an evaluation of Weld than the empirical questions. In reality, this study should prefix every question with `Under Weld\ldots'\ This narrows the importance of the research questions in the scope of a Registered Report. It sounds like this should be the evaluation the authors perform on their tool instead.''}
+
+\A{2.1}{The original framing did invite this reading, and we have changed it throughout.
+The independent variable is what an agent can retrieve from a team's coordination surfaces; Weld is
+the instrument that controls it. We removed ``Weld'' from the title and the RQs. The agent now reaches
+the workspace only through a Model Context Protocol server, and the conditions are read permissions on
+it, so the manipulation applies to any MCP-capable agent. We also added a second project (A3.2).}
+\Where{Title; Abstract; \S I (rewritten); \S III (RQs); \S VI-A (MCP server).}
+\begin{change}
+We study a property of the agent, not of a particular tool: how much of a team's coordination record
+(chat, task board, and pull requests) an in-workspace agent can retrieve without help. [\ldots] Weld is
+the instrument, not the object of study. Its agent reaches the workspace only through a Model Context
+Protocol (MCP) server, and the scope conditions are read permissions on that server [\ldots]
+\end{change}
+
+\R{2.2}{``- widening the info available to the Chat Agent tautologically allows the agent to perform better on tasks that require that information \newline - information available to the Chat Agent and what it can do are two very different/independent dimensions. \newline One of my major concerns is that the proposed experiment does not adequately operationalize the author's main hypothesis. Instead of investigating how LLM's scope affects developer effectiveness, the study evaluates the effect of enabling different sets of capabilities for the Web agent in Weld. In other words, it changes two aspects at the same time in each experiment: what information the Chat agent has access to, and what actions the Chat agent is capable of doing. \newline For instance, in C1, the chat agent has no access to project info (only to chats?). It requires the user to do all the operations, including uploading information regarding the project. In C2, the chat agent has access to the board and can perform some tasks, so the C2 condition not only gives information to the agent, but also allows the agent to do the work. The same applies to C3. \newline As a consequence, unless the user pastes the necessary information, C2 will always provide better information than C1, and C3 will provide better information than C2. A question that requires knowledge of Github cannot be answered by C2 or C1, and a question that requires knowledge of Boards cannot be answered by C1 (unless, again, the user provides that information to the Chat Agent). This will make the results more dependent on the task being asked than the user's trust.''}
+
+\A{2.2}{Both points go to the core of the design, and we changed the design accordingly. Actions are now identical across
+conditions (A1.6). Wider retrieval now has a cost as well as a benefit: in every condition the
+participant can supply missing information, and the conflict task lets wider context mislead the
+agent. The design no longer decides the outcome in advance.}
+\Where{\S IV-A; \S VI-B; \S III (H1).}
+\begin{change}
+In every condition the participant can supply what the agent cannot retrieve, so H1 asks whether the
+agent finding information itself saves more time than it costs in errors.
+\end{change}
+
+\R{2.3}{``This is inconsistent with Table IV: T1: What needs doing? This assumes that the Chat Agent has access to some project information. Where is this information? In the boards? the `What if tests' column says `Chat-only should be competitive' but without access to the boards how can it know what is done next? Isn't the Board the definitive authoritative source for this?''}
+
+\A{2.3}{The reviewer is right, and we thank them; the prediction for T1 was not coherent. Comprehension
+tasks now ask about what was discussed in chat, which every condition can retrieve, and serve as
+controls. Board-dependent questions are cross-surface tasks, where a C1 participant supplies the board
+state and that cost counts in the outcome. The ``chat-only should be competitive'' prediction is
+removed.}
+\Where{\S VI-B; Table~IV (comprehension row); \S III (H2).}
+
+\R{2.4}{``On the other hand, if you modify the experiment such that C1 to C3 have access to the same information, but can only \emph{act} as described (C1 never, C2 Boards only, C3 Github) then you are testing more closely the trust that the user has. But that problem is much smaller, since the difference is between doing it by hand compared to letting the Chat Agent do the work. Whether the user lets the Chat Agent do the work, but that might depend on more on how risky is the operation and how easy to undo by the user it is.''}
+
+\A{2.4}{Thank you for this suggestion, which we considered carefully. We chose to separate the two
+dimensions the other way, varying information and holding actions constant, because our primary
+question concerns information scope, and varying permissions with information held equal would mainly
+measure acceptance of automation, which is well studied \rc{parasuraman1997humans,lee2004trust}. The
+reviewer's concern is still addressed in part: all actions are now proposals, so we observe
+acceptance, verification, and override for every action type in every condition. We added the
+factorial design to future work.}
+\Where{\S IV-B (reliance per action type); \S VI-F (future work).}
+\begin{change}
+A factorial design crossing information with action permissions would separate the two dimensions
+further but needs a larger sample; we leave it to future work.
+\end{change}
+
+\R{2.5}{``For example, posting a chat message has less implicit risk than merging a PR. However, all the activities proposed in the experiment are low risk (edit cards, draft chat, link cards to issues, and PRs). These restrictions seem like a handicap to truly evaluate trust (the authors are only evaluating trust of very low risk activities).''}
+
+\A{2.5}{This is a valuable suggestion, and we adopted it. \emph{Merge pull request} is now a proposable action in every condition; it is the
+one action in the workspace that cannot be undone with a click. In every set, the conflict task
+involves a pull request that should not be merged, which tests whether participants verify before
+confirming a costly proposal. Reliance is reported separately for reversible actions and merge.}
+\Where{Table~I; \S VI-B and Table~IV (conflict task); \S IV-B and \S VI-E (reliance by action type);
+\S VI-F (iv).}
+\begin{change}
+In the conflict task, merging is wrong. [\ldots] Reliance is reported separately for reversible actions
+and the irreversible merge.
+\end{change}
+
+\R{2.6}{``- the experiment evaluates primarily Weld's implementation \newline The experiment measures the effectiveness of the specific capabilities implemented in Weld, under the restrictions imposed by its authors. Even if the experiment demonstrates that C3 outperforms C1, this does not establish that broader scope improves the effectiveness of contemporary software-development agents.''}
+
+\A{2.6}{We agree that one environment cannot establish a general result, and the report now says so.
+The conditions are permissions on a standard tool interface, and we use two projects.}
+\Where{\S VI-F, remaining threat (i); \S I (bounded claims).}
+\begin{change}
+The size of a scope effect depends on how information is distributed across surfaces, which is
+specific to our projects. Our results show whether retrieval scope matters for coordination work of
+this kind; they do not estimate its effect for other workspaces or agents.
+\end{change}
+
+\R{2.7}{``Furthermore, `Agents' in today's world are becoming entities that can act on their own under the user supervision (e.g. Claude-code) with access to the source code and other artifacts (e.g. issues and source code history).''}
+
+\A{2.7}{This is where agents are heading, and the report now positions the study against it. We
+study the coordination layer around code rather than code authoring. This layer is identified as the
+next area for agentic software engineering \rc{hoda2026agentic}, while coding agents on repository
+tasks are already well studied \rc{jimenez2024swebench}.}
+\Where{\S II-B (new positioning); \S VI-F, remaining threat (v).}
+\begin{change}
+How much of a team's record an agent may retrieve is a question for autonomous coding agents too, but
+we do not study code authoring or autonomous execution.
+\end{change}
+
+% =====================================================================
+\section*{Reviewer 3}
+
+\R{3.1}{``However, the study design does not sufficiently consider varying capabilities and characteristics of agents. The selection of agents and context configurations should be justified by clear and reasonable criteria.''}
+
+\A{3.1}{The revised report adds explicit criteria for both. Each condition adds one surface in the order in
+which coordination moves from discussion to tracking to code. With \NMIN{} participants we cannot
+compare several models alongside scope, so we test one, chosen by criteria fixed before piloting.}
+\Where{\S IV-A (configurations); \S VI-A (agent selection); \S VI-F, remaining threat (iii).}
+\begin{change}
+(i) at least 95\% of tool calls well formed in the pilot; (ii) a dated snapshot that can be pinned for
+the whole collection; (iii) a context window that holds the full C3 workspace without truncation, so
+C3 is never handicapped by its own context; and (iv) representativeness of assistants developers
+currently use. [\ldots] the study can be repeated with another model by changing only the model
+identifier.
+\end{change}
+
+\R{3.2}{``Another shortcoming is the insufficient discussion of generalizability. Since the proposed study relies on a single artificial project, it remains unclear to what extent the conclusions can be generalizable to other real-world projects beyond the experiment setup. Both concerns should be addressed in the revised study design.''}
+
+\A{3.2}{We agree and added a second seeded project in a different domain, \emph{Shelfmark}, a
+library-lending app with the same structure as PetTracker. Each participant is assigned one at random,
+the primary model is stratified by participant, and the effect is reported per project.}
+\Where{\S VI-A (second project); \S IV-C (random assignment); \S VI-F, remaining threat (ii), which
+now states that seeded projects are cleaner than real ones and that the conflict tasks add the stale
+and contradictory information real workspaces contain.}
+
+\end{document}
