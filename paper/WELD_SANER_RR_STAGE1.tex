@@ -38,7 +38,7 @@
 \newcommand{\OPEN}[1]{\colorbox{yellow}{#1}}
 
 % --- Values decided outside this file -------------------------------
-\newcommand{\PAY}{\OPEN{US\$XX}}            % compensation per completed session
+\newcommand{\PAY}{US\$15}            % compensation per completed session
 \newcommand{\NMIN}{36}                      % minimum sample (simulation, sensitivity_within.py)
 \newcommand{\NTARGET}{42}                   % recruitment target
 % ---------------------------------------------------------------------
@@ -384,8 +384,8 @@ of programming experience, and basic familiarity with those three tool types,
 self-reported at screening.
 
 Participants receive \PAY{} for a completed session of about 70 minutes, in
-line with \OPEN{the institution's hourly rate for student research
-assistants}. Payment does not depend on performance, speed, or use of the
+line with the institution's hourly rate for student research
+assistants. Payment does not depend on performance, speed, or use of the
 agent. We recruit through three channels: (i) Prolific with its
 software-developer screener, (ii) university course and departmental lists
 during the academic term, and (iii) developer communities. A single-use access
@@ -504,20 +504,16 @@ per snapshot.
 
 \begin{figure*}[t]
 \centering
-\begin{minipage}[t]{175pt}\centering
-\includegraphics[height=115pt,trim=0 8 0 8,clip]{figures/weld-board.png}\\[2pt]
-{\footnotesize (a) Task board with the task indicator}
+\begin{minipage}[t]{345pt}\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[height=150pt]{figures/weld-workspace.png}}}\\[2pt]
+{\footnotesize (a) Task board with the task indicator and the assistant panel}
 \end{minipage}\hfill
-\begin{minipage}[t]{175pt}\centering
-\includegraphics[height=115pt,trim=0 8 0 10,clip]{figures/weld-agent.png}\\[2pt]
-{\footnotesize (b) Agent panel beside the workspace}
-\end{minipage}\hfill
-\begin{minipage}[t]{90pt}\centering
-\includegraphics[height=115pt,trim=635 113 652 104,clip]{figures/weld-review.png}\\[2pt]
-{\footnotesize (c) Pull-request review}
+\begin{minipage}[t]{151pt}\centering
+{\setlength{\fboxsep}{0pt}\setlength{\fboxrule}{0.4pt}\fbox{\includegraphics[height=150pt]{figures/weld-review.png}}}\\[2pt]
+{\footnotesize (b) Pull-request review}
 \end{minipage}
-\caption{Weld on the seeded PetTracker project. Only what the agent can
-retrieve differs across scope conditions.}
+\caption{Weld on the seeded PetTracker project, as participants see it. Only what
+the agent can retrieve differs across scope conditions.}
 \label{fig:weld}
 \end{figure*}
 
